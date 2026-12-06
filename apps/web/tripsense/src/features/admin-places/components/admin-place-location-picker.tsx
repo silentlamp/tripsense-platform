@@ -21,7 +21,9 @@ export function AdminPlaceLocationPicker({ value, onChange }: AdminPlaceLocation
   const markerRef = React.useRef<mapvinagl.Marker | null>(null);
   const onChangeRef = React.useRef(onChange);
   const initialValueRef = React.useRef(value);
-  const key = process.env.NEXT_PUBLIC_MAPVINA_API_KEY;
+  // LOCAL TEST DATA ONLY - do not commit: use VietMap tiles when a VietMap key is set.
+  const vietmapKey = process.env.NEXT_PUBLIC_VIETMAP_TILE_KEY;
+  const key = vietmapKey || process.env.NEXT_PUBLIC_MAPVINA_API_KEY;
   const selectedLat = value?.lat;
   const selectedLng = value?.lng;
 
@@ -31,7 +33,20 @@ export function AdminPlaceLocationPicker({ value, onChange }: AdminPlaceLocation
     if (!containerRef.current || !key) return;
     const map = new mapvinagl.Map({
       container: containerRef.current,
-      style: `https://maps.mapvina.com/styles/v2/streets.json?key=${encodeURIComponent(key)}`,
+      style: vietmapKey
+        ? {
+            version: 8,
+            sources: {
+              vietmap: {
+                type: "raster",
+                tiles: [`https://maps.vietmap.vn/maps/tiles/tm/{z}/{x}/{y}@2x.png?apikey=${encodeURIComponent(vietmapKey)}`],
+                tileSize: 256,
+                attribution: "© VietMap",
+              },
+            },
+            layers: [{ id: "vietmap", type: "raster", source: "vietmap" }],
+          }
+        : `https://maps.mapvina.com/styles/v2/streets.json?key=${encodeURIComponent(key)}`,
       center: initialValueRef.current
         ? [initialValueRef.current.lng, initialValueRef.current.lat] : DEFAULT_CENTER,
       zoom: initialValueRef.current ? 14 : 11,
@@ -50,7 +65,7 @@ export function AdminPlaceLocationPicker({ value, onChange }: AdminPlaceLocation
       mapRef.current = null;
       map.remove();
     };
-  }, [key]);
+  }, [key, vietmapKey]);
 
   React.useEffect(() => {
     const map = mapRef.current;

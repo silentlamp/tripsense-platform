@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "img.vietqr.io",
       },
+      // LOCAL TEST DATA ONLY - do not commit.
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+      },
+      {
+        protocol: "https",
+        hostname: "thumb.wikimedia.org",
+      },
     ],
   },
   async redirects() {

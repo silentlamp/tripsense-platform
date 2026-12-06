@@ -59,7 +59,8 @@ public class PlaceReviewService {
             .distinct()
             .toList();
     Map<UUID, PublicProfileClientResponse> profileMap = profiles.fetchPublicProfiles(authorIds);
-    Object[] aggregate = reviews.summarize(placeRef);
+    // A multi-column query returns one row; the row itself is the [count, average] array.
+    Object[] aggregate = reviews.summarize(placeRef).get(0);
     long count = ((Number) aggregate[0]).longValue();
     double average =
         BigDecimal.valueOf(((Number) aggregate[1]).doubleValue())

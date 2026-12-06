@@ -19,9 +19,27 @@ import {
 } from "./mapvina-helpers";
 
 const MAPVINA_API_KEY = process.env.NEXT_PUBLIC_MAPVINA_API_KEY;
-const MAPVINA_STYLE_URL = MAPVINA_API_KEY
-  ? `https://maps.mapvina.com/styles/v2/streets.json?key=${encodeURIComponent(MAPVINA_API_KEY)}`
-  : null;
+// LOCAL TEST DATA ONLY - do not commit: use VietMap raster tiles when a VietMap key is set.
+// VietMap vector tiles use a proprietary encoding that mapvina-gl cannot parse.
+const VIETMAP_TILE_KEY = process.env.NEXT_PUBLIC_VIETMAP_TILE_KEY;
+const MAPVINA_STYLE_URL = VIETMAP_TILE_KEY
+  ? {
+      version: 8 as const,
+      sources: {
+        vietmap: {
+          type: "raster" as const,
+          tiles: [
+            `https://maps.vietmap.vn/maps/tiles/tm/{z}/{x}/{y}@2x.png?apikey=${encodeURIComponent(VIETMAP_TILE_KEY)}`,
+          ],
+          tileSize: 256,
+          attribution: "© VietMap",
+        },
+      },
+      layers: [{ id: "vietmap", type: "raster" as const, source: "vietmap" }],
+    }
+  : MAPVINA_API_KEY
+    ? `https://maps.mapvina.com/styles/v2/streets.json?key=${encodeURIComponent(MAPVINA_API_KEY)}`
+    : null;
 
 function isBenignMapAbort(event: unknown): boolean {
   let candidate = event;
@@ -626,8 +644,7 @@ export function MapVinaContainer({
       // Map removal aborts in-flight sprite/tile requests. This is expected
       // during route transitions and must not surface through Next's dev
       // overlay (the raw error may also contain the provider API key URL).
-      if (isBenignMapAbort(event)) return;
-      if (process.env.NODE_ENV === "development") {
+      if (isBenignMapAbort(event)) return;      if (process.env.NODE_ENV === "development") {
         const candidate =
           event && typeof event === "object" && "error" in event
             ? (event as { error?: { name?: string } }).error
