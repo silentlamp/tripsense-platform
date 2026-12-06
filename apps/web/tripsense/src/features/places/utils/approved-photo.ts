@@ -8,6 +8,9 @@ const approvedMediaHosts = new Set([
   "ziomap-api.socibi.com",
   "res.cloudinary.com",
   "maps.mapvina.com",
+  // LOCAL TEST DATA ONLY - do not commit.
+  "upload.wikimedia.org",
+  "thumb.wikimedia.org",
 ]);
 
 export function isApprovedMediaHost(hostname: string): boolean {
