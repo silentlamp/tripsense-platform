@@ -143,8 +143,11 @@ workflows:
           fi
       - name: Install CocoaPods
         script: |
-          cd "$CM_BUILD_DIR/$APP_DIR/ios"
-          pod install
+          cd "$CM_BUILD_DIR/$APP_DIR"
+          # The repo has no ios/Podfile; Flutter generates it (and installs pods) here.
+          flutter build ios --config-only --no-codesign             --dart-define=TRIPSENSE_API_BASE_URL="$TRIPSENSE_API_BASE_URL"             --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY"
+          cd ios
+          if [ -f Podfile ]; then pod install; else echo "Podfile was not generated" && exit 1; fi
       - name: Set up code signing (fetch or create certificate and profile)
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
