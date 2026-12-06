@@ -171,8 +171,8 @@ workflows:
     artifacts:
       - apps/mobile/tripsense/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
-    # Uncomment to send every build to TestFlight automatically:
-    # publishing:
-    #   app_store_connect:
-    #     auth: integration
-    #     submit_to_testflight: true
+    # Every build is uploaded to TestFlight:
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
