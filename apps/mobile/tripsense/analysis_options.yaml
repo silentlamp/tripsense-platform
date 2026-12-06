@@ -7,6 +7,10 @@ analyzer:
     strict-raw-types: true
   exclude:
     - lib/l10n/gen/**
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
 
 linter:
   rules:

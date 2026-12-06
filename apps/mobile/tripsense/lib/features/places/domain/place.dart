@@ -25,6 +25,9 @@ const _approvedHosts = {
   'ziomap-api.socibi.com',
   'res.cloudinary.com',
   'maps.mapvina.com',
+  // LOCAL TEST DATA ONLY - do not commit.
+  'upload.wikimedia.org',
+  'thumb.wikimedia.org',
 };
 
 final _secretParam = RegExp(
