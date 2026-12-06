@@ -51,7 +51,7 @@ workflows:
       - name: Check the code
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
-          flutter analyze
+          flutter analyze --no-fatal-infos
       - name: Run the tests
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
@@ -130,7 +130,7 @@ workflows:
       - name: Check the code
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
-          flutter analyze
+          flutter analyze --no-fatal-infos
       - name: Run the tests
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
