@@ -56,7 +56,7 @@ workflows:
         - tripsense_mobile
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.tripsense.app
+        bundle_identifier: com.tripsense.travel
       vars:
         APP_STORE_APPLE_ID: 0000000000 # replace with your app's Apple ID
     scripts:
