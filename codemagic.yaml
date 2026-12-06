@@ -149,7 +149,9 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
           keychain initialize
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \n            --type IOS_APP_STORE \n            --create
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
           keychain add-certificates
           xcode-project use-profiles
       - name: Build the signed IPA
