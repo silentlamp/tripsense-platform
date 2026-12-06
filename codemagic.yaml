@@ -160,6 +160,8 @@ workflows:
       - name: Build the signed IPA
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
+          # iOS has no flavors/schemes; pubspec's default-flavor (Android) would make Flutter fail.
+          sed -i '' '/^[[:space:]]*default-flavor:/d' pubspec.yaml
           flutter build ipa --release \
             --build-number="$BUILD_NUMBER" \
             --export-options-plist=/Users/builder/export_options.plist \
