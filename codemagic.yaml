@@ -111,13 +111,11 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: app_store
-        bundle_identifier: com.tripsense.travel
       groups:
         - tripsense_mobile
       vars:
         APP_DIR: apps/mobile/tripsense
+        BUNDLE_ID: com.tripsense.travel
         TRIPSENSE_API_BASE_URL: https://tripsense.duckdns.org
         # Optional in the variable group: GOOGLE_SERVICE_INFO_PLIST = base64 of ios/Runner/GoogleService-Info.plist
     cache:
@@ -147,9 +145,12 @@ workflows:
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR/ios"
           pod install
-      - name: Use the signing profiles
+      - name: Set up code signing (fetch or create certificate and profile)
         script: |
           cd "$CM_BUILD_DIR/$APP_DIR"
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \n            --type IOS_APP_STORE \n            --create
+          keychain add-certificates
           xcode-project use-profiles
       - name: Build the signed IPA
         script: |
