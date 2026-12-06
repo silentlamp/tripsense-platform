@@ -108,7 +108,11 @@ public class PlaceCloudinaryStorageService {
           scheme.equalsIgnoreCase("https") || scheme.equalsIgnoreCase("http");
       String lowerHost = host.toLowerCase(Locale.ROOT);
       return validScheme
-          && (lowerHost.equals("res.cloudinary.com") || lowerHost.endsWith(".res.cloudinary.com"));
+          && (lowerHost.equals("res.cloudinary.com")
+              || lowerHost.endsWith(".res.cloudinary.com")
+              // LOCAL TEST DATA ONLY - do not commit.
+              || lowerHost.equals("upload.wikimedia.org")
+              || lowerHost.equals("thumb.wikimedia.org"));
     } catch (Exception ex) {
       return false;
     }

@@ -42,11 +42,14 @@ class PlaceReviewServiceTest {
         .thenReturn(new PageImpl<>(java.util.List.of(pageReview)));
     when(reviews.findByAuthorUserIdAndPlaceRefAndDeletedAtIsNull(currentUserId, "place"))
         .thenReturn(Optional.of(ownReview));
-    when(reviews.summarize("place")).thenReturn(new Object[] {2L, 4.5d});
+    when(reviews.summarize("place"))
+        .thenReturn(java.util.List.<Object[]>of(new Object[] {2L, 4.5d}));
     when(profiles.fetchPublicProfiles(anyList())).thenReturn(Map.of());
 
     var response = service.list("place", currentUserId, 0, 1);
 
+    assertThat(response.summary().reviewCount()).isEqualTo(2L);
+    assertThat(response.summary().averageRating()).isEqualTo(4.5d);
     assertThat(response.items()).extracting(item -> item.id()).containsExactly(pageReview.getId());
     assertThat(response.currentUserReview()).isNotNull();
     assertThat(response.currentUserReview().id()).isEqualTo(ownReview.getId());
