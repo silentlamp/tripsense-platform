@@ -1,0 +1,87 @@
+workflows:
+  ios-unsigned:
+    name: iOS build (unsigned)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        # Optional group in Codemagic UI holding MAPVINA_API_KEY
+        - tripsense_mobile
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: dev
+          include: true
+        - pattern: main
+          include: true
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          cd apps/mobile/tripsense
+          flutter pub get
+      - name: Install CocoaPods
+        script: |
+          cd apps/mobile/tripsense
+          flutter precache --ios
+          cd ios && pod install
+      - name: Build iOS (no codesign)
+        script: |
+          cd apps/mobile/tripsense
+          flutter build ios --release --no-codesign \
+            --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY"
+      - name: Package .app into zip
+        script: |
+          cd apps/mobile/tripsense/build/ios/iphoneos
+          zip -r "$CM_BUILD_DIR/Runner-unsigned.zip" Runner.app
+    artifacts:
+      - Runner-unsigned.zip
+
+  ios-testflight:
+    name: iOS build (signed, TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      # Create an App Store Connect API key in Codemagic
+      # (Teams > Integrations) and put its name here.
+      app_store_connect: codemagic
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - tripsense_mobile
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.tripsense.app
+      vars:
+        APP_STORE_APPLE_ID: 0000000000 # replace with your app's Apple ID
+    scripts:
+      - name: Set up code signing
+        script: xcode-project use-profiles --project apps/mobile/tripsense/ios/Runner.xcodeproj
+      - name: Get Flutter packages
+        script: |
+          cd apps/mobile/tripsense
+          flutter pub get
+      - name: Install CocoaPods
+        script: |
+          cd apps/mobile/tripsense/ios
+          pod install
+      - name: Build IPA
+        script: |
+          cd apps/mobile/tripsense
+          BUILD_NUMBER=$(($(app-store-connect get-latest-app-store-build-number "$APP_STORE_APPLE_ID") + 1))
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist \
+            --dart-define=MAPVINA_API_KEY="$MAPVINA_API_KEY"
+    artifacts:
+      - apps/mobile/tripsense/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
